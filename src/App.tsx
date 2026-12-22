@@ -1,5 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
-import { onAuthStateChanged, signInWithPopup, signOut, type User } from 'firebase/auth';
+import {
+  getRedirectResult,
+  onAuthStateChanged,
+  signInWithPopup,
+  signInWithRedirect,
+  signOut,
+  type User,
+} from 'firebase/auth';
 import {
   Award,
   BookHeart,
@@ -92,8 +99,20 @@ export default function App() {
     applyTheme(profile?.theme ?? 'dark');
   }, [profile?.theme, applyTheme]);
 
-  // Listen to Firebase Auth state
+  // Listen to Firebase Auth state and capture redirect result (mobile/Vercel fallback)
   useEffect(() => {
+    void getRedirectResult(auth).catch((err: unknown) => {
+      const code = (err as { code?: string })?.code ?? '';
+      if (code === 'auth/unauthorized-domain') {
+        const host = window.location.hostname;
+        setAuthError(
+          `Domínio não autorizado no Firebase (${host}). Adicione "${host}" em Firebase Console → Authentication → Settings → Authorized domains.`
+        );
+      } else if (code) {
+        setAuthError(`Não foi possível concluir o login (${code}). Tente novamente.`);
+      }
+    });
+
     const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
       setUser(firebaseUser);
       setAuthReady(true);
@@ -175,18 +194,58 @@ export default function App() {
     return () => window.clearInterval(interval);
   }, [profile?.notificationsEnabled, profile?.notificationTimes]);
 
+  const formatAuthError = (err: unknown): string => {
+    const code = (err as { code?: string })?.code ?? '';
+    const host = window.location.hostname;
+    if (code === 'auth/unauthorized-domain') {
+      return `Domínio "${host}" ainda não está autorizado no Firebase. Adicione-o em Firebase Console → Authentication → Settings → Authorized domains.`;
+    }
+    if (code === 'auth/popup-closed-by-user') {
+      return 'Janela de login fechada antes de concluir. Tente novamente.';
+    }
+    if (code === 'auth/cancelled-popup-request') {
+      return 'Login interrompido por outra tentativa. Clique em Entrar com Google novamente.';
+    }
+    if (code === 'auth/popup-blocked') {
+      return 'O navegador bloqueou a janela de login. Permita pop-ups para este site e tente novamente.';
+    }
+    if (code === 'auth/network-request-failed') {
+      return 'Falha de conexão ao conectar com o Google. Verifique sua internet e tente novamente.';
+    }
+    if (code === 'auth/web-storage-unsupported') {
+      return 'Armazenamento bloqueado neste navegador. Desative o modo privado ou permita cookies para continuar.';
+    }
+    if (code) {
+      return `Não foi possível concluir o login com o Google (${code}).`;
+    }
+    return 'Não foi possível concluir o login com o Google. Tente novamente.';
+  };
+
   const handleSignIn = async () => {
     setIsSigningIn(true);
     setAuthError('');
     try {
       await signInWithPopup(auth, googleProvider);
     } catch (err) {
-      const msg = err instanceof Error ? err.message : '';
-      if (msg.includes('popup-closed-by-user')) {
-        setAuthError('Login cancelado. Clique novamente quando estiver pronto.');
-      } else {
-        setAuthError('Não foi possível concluir o login com o Google. Tente novamente.');
+      const code = (err as { code?: string })?.code ?? '';
+      const isInIframe = window.self !== window.top;
+
+      // Fallback to redirect when popup is blocked or unsupported outside iframe (e.g. Vercel on iOS)
+      if (
+        !isInIframe &&
+        (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment')
+      ) {
+        try {
+          await signInWithRedirect(auth, googleProvider);
+          return;
+        } catch (redirectErr) {
+          setAuthError(formatAuthError(redirectErr));
+          return;
+        }
       }
+
+      console.error('Firebase Auth Error:', code, err);
+      setAuthError(formatAuthError(err));
     } finally {
       setIsSigningIn(false);
     }
