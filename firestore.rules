@@ -1,0 +1,291 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net: Default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function parentUserExists(userId) {
+      return exists(/databases/$(database)/documents/users/$(userId));
+    }
+
+    function isValidDateKey(val) {
+      return val is string && val.size() == 10 && val.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    // --- Entity Validation Blueprints ---
+    function isValidUserProfile(data, userId) {
+      return data.userId is string &&
+        data.userId == userId &&
+        data.userId == request.auth.uid &&
+        data.displayName is string &&
+        data.displayName.size() >= 1 &&
+        data.displayName.size() <= 80 &&
+        data.avatarPreset is string &&
+        data.avatarPreset in ['aurora', 'horizon', 'lotus', 'moon', 'compass', 'phoenix', 'photo'] &&
+        (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 500)) &&
+        data.xp is int && data.xp >= 0 && data.xp <= 1000000 &&
+        data.noContactStreak is int && data.noContactStreak >= 0 && data.noContactStreak <= 3650 &&
+        data.bestStreak is int && data.bestStreak >= 0 && data.bestStreak <= 3650 &&
+        data.missionStreak is int && data.missionStreak >= 0 && data.missionStreak <= 3650 &&
+        data.unlockedPhase is int && data.unlockedPhase >= 1 && data.unlockedPhase <= 7 &&
+        data.currentDayNumber is int && data.currentDayNumber >= 1 && data.currentDayNumber <= 365 &&
+        (!('lastMissionDate' in data) || (data.lastMissionDate is string && data.lastMissionDate.size() <= 10)) &&
+        (!('lastNoContactDate' in data) || (data.lastNoContactDate is string && data.lastNoContactDate.size() <= 10)) &&
+        data.completedMissionsCount is int && data.completedMissionsCount >= 0 && data.completedMissionsCount <= 10000 &&
+        data.theme is string && data.theme in ['dark', 'light'] &&
+        isValidDateKey(data.journeyStartDate) &&
+        data.notificationsEnabled is bool &&
+        data.notificationTimes is list &&
+        data.notificationTimes.size() >= 1 &&
+        data.notificationTimes.size() <= 6 &&
+        data.notificationTimes[0] is string &&
+        data.notificationTimes[0].size() <= 5 &&
+        data.notificationFrequency is string &&
+        data.notificationFrequency in ['daily', 'intensive', 'gentle'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidMissionLog(data, userId) {
+      return data.ownerId is string &&
+        data.ownerId == userId &&
+        data.ownerId == request.auth.uid &&
+        data.missionId is string &&
+        data.missionId.size() >= 1 &&
+        data.missionId.size() <= 80 &&
+        data.missionId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.phaseId is int && data.phaseId >= 1 && data.phaseId <= 7 &&
+        data.dayNumber is int && data.dayNumber >= 1 && data.dayNumber <= 365 &&
+        isValidDateKey(data.dateKey) &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+        data.status is string && data.status in ['completed', 'relapsed'] &&
+        data.xpAwarded is int && data.xpAwarded >= 0 && data.xpAwarded <= 500 &&
+        data.reflection is string && data.reflection.size() <= 1000 &&
+        data.feeling is string && data.feeling in ['paz', 'forte', 'aliviado', 'saudade', 'ansioso', 'orgulhoso'] &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidJournalEntry(data, userId) {
+      return data.ownerId is string &&
+        data.ownerId == userId &&
+        data.ownerId == request.auth.uid &&
+        isValidDateKey(data.dateKey) &&
+        data.moodScore is int && data.moodScore >= 1 && data.moodScore <= 5 &&
+        data.moodLabel is string && data.moodLabel.size() >= 1 && data.moodLabel.size() <= 40 &&
+        data.wantedContact is bool &&
+        data.controlledImpulse is bool &&
+        data.selfCareAction is string && data.selfCareAction.size() <= 800 &&
+        data.biggestVictory is string && data.biggestVictory.size() <= 800 &&
+        data.notes is string && data.notes.size() <= 2000 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidMoveOnReason(data, userId) {
+      return data.ownerId is string &&
+        data.ownerId == userId &&
+        data.ownerId == request.auth.uid &&
+        data.text is string && data.text.size() >= 2 && data.text.size() <= 300 &&
+        data.category is string && data.category in ['dignidade', 'paz', 'futuro', 'autoestima', 'verdade'] &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidFarewellLetter(data, userId) {
+      return data.ownerId is string &&
+        data.ownerId == userId &&
+        data.ownerId == request.auth.uid &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+        data.content is string && data.content.size() >= 1 && data.content.size() <= 5000 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // --- Collection: /users/{userId} ---
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+
+      allow create: if isValidId(userId) &&
+        isOwner(userId) &&
+        incoming().keys().hasAll([
+          'userId', 'displayName', 'avatarPreset', 'xp', 'noContactStreak',
+          'bestStreak', 'missionStreak', 'unlockedPhase', 'currentDayNumber',
+          'completedMissionsCount', 'theme', 'journeyStartDate',
+          'notificationsEnabled', 'notificationTimes', 'notificationFrequency',
+          'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'userId', 'displayName', 'avatarPreset', 'photoURL', 'xp',
+          'noContactStreak', 'bestStreak', 'missionStreak', 'unlockedPhase',
+          'currentDayNumber', 'lastMissionDate', 'lastNoContactDate',
+          'completedMissionsCount', 'theme', 'journeyStartDate',
+          'notificationsEnabled', 'notificationTimes', 'notificationFrequency',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isValidId(userId) &&
+        isOwner(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().journeyStartDate == existing().journeyStartDate &&
+        incoming().updatedAt == request.time &&
+        (
+          // Action: Update Preferences (name, avatar, theme, notifications)
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'displayName', 'avatarPreset', 'theme',
+            'notificationsEnabled', 'notificationTimes', 'notificationFrequency',
+            'updatedAt'
+          ]) ||
+          // Action: Record Mission Progress / Streak Update
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'xp', 'completedMissionsCount', 'missionStreak',
+            'noContactStreak', 'bestStreak', 'lastMissionDate',
+            'lastNoContactDate', 'currentDayNumber', 'unlockedPhase',
+            'updatedAt'
+          ])
+        );
+
+      allow delete: if false;
+
+      // --- Subcollection: /users/{userId}/missionLogs/{logId} ---
+      match /missionLogs/{logId} {
+        allow get: if isValidId(userId) && isValidId(logId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isValidId(userId) &&
+          isValidId(logId) &&
+          isOwner(userId) &&
+          incoming().keys().hasAll([
+            'ownerId', 'missionId', 'phaseId', 'dayNumber', 'dateKey',
+            'title', 'status', 'xpAwarded', 'reflection', 'feeling', 'createdAt'
+          ]) &&
+          incoming().keys().hasOnly([
+            'ownerId', 'missionId', 'phaseId', 'dayNumber', 'dateKey',
+            'title', 'status', 'xpAwarded', 'reflection', 'feeling', 'createdAt'
+          ]) &&
+          isValidMissionLog(incoming(), userId) &&
+          incoming().createdAt == request.time &&
+          parentUserExists(userId);
+
+        allow update: if false;
+        allow delete: if false;
+      }
+
+      // --- Subcollection: /users/{userId}/journalEntries/{entryId} ---
+      match /journalEntries/{entryId} {
+        allow get: if isValidId(userId) && isValidId(entryId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isValidId(userId) &&
+          isValidId(entryId) &&
+          isOwner(userId) &&
+          incoming().keys().hasAll([
+            'ownerId', 'dateKey', 'moodScore', 'moodLabel', 'wantedContact',
+            'controlledImpulse', 'selfCareAction', 'biggestVictory', 'notes',
+            'createdAt', 'updatedAt'
+          ]) &&
+          incoming().keys().hasOnly([
+            'ownerId', 'dateKey', 'moodScore', 'moodLabel', 'wantedContact',
+            'controlledImpulse', 'selfCareAction', 'biggestVictory', 'notes',
+            'createdAt', 'updatedAt'
+          ]) &&
+          isValidJournalEntry(incoming(), userId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          parentUserExists(userId);
+
+        allow update: if isValidId(userId) &&
+          isValidId(entryId) &&
+          isOwner(userId) &&
+          isValidJournalEntry(incoming(), userId) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().dateKey == existing().dateKey &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'moodScore', 'moodLabel', 'wantedContact', 'controlledImpulse',
+            'selfCareAction', 'biggestVictory', 'notes', 'updatedAt'
+          ]);
+
+        allow delete: if isValidId(userId) && isValidId(entryId) && isOwner(userId);
+      }
+
+      // --- Subcollection: /users/{userId}/reasons/{reasonId} ---
+      match /reasons/{reasonId} {
+        allow get: if isValidId(userId) && isValidId(reasonId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isValidId(userId) &&
+          isValidId(reasonId) &&
+          isOwner(userId) &&
+          incoming().keys().hasAll(['ownerId', 'text', 'category', 'createdAt']) &&
+          incoming().keys().hasOnly(['ownerId', 'text', 'category', 'createdAt']) &&
+          isValidMoveOnReason(incoming(), userId) &&
+          incoming().createdAt == request.time &&
+          parentUserExists(userId);
+
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(reasonId) && isOwner(userId);
+      }
+
+      // --- Subcollection: /users/{userId}/letters/{letterId} ---
+      match /letters/{letterId} {
+        allow get: if isValidId(userId) && isValidId(letterId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isValidId(userId) &&
+          isValidId(letterId) &&
+          isOwner(userId) &&
+          incoming().keys().hasAll(['ownerId', 'title', 'content', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['ownerId', 'title', 'content', 'createdAt', 'updatedAt']) &&
+          isValidFarewellLetter(incoming(), userId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          parentUserExists(userId);
+
+        allow update: if isValidId(userId) &&
+          isValidId(letterId) &&
+          isOwner(userId) &&
+          isValidFarewellLetter(incoming(), userId) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['title', 'content', 'updatedAt']);
+
+        allow delete: if isValidId(userId) && isValidId(letterId) && isOwner(userId);
+      }
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "RECOMEÇO – Sua Jornada de Liberdade Emocional",
+  "description": "Aplicativo guiado de evolução pessoal, missões diárias, diário emocional e apoio imediato para superar términos e conquistar independência emocional.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,318 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Perfil privado de evolução emocional, preferências e configurações do usuário.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "avatarPreset": {
+          "type": "string",
+          "enum": ["aurora", "horizon", "lotus", "moon", "compass", "phoenix", "photo"],
+          "maxLength": 20
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "xp": {
+          "type": "integer"
+        },
+        "noContactStreak": {
+          "type": "integer"
+        },
+        "bestStreak": {
+          "type": "integer"
+        },
+        "missionStreak": {
+          "type": "integer"
+        },
+        "unlockedPhase": {
+          "type": "integer"
+        },
+        "currentDayNumber": {
+          "type": "integer"
+        },
+        "lastMissionDate": {
+          "type": "string",
+          "maxLength": 10
+        },
+        "lastNoContactDate": {
+          "type": "string",
+          "maxLength": 10
+        },
+        "completedMissionsCount": {
+          "type": "integer"
+        },
+        "theme": {
+          "type": "string",
+          "enum": ["dark", "light"],
+          "maxLength": 10
+        },
+        "journeyStartDate": {
+          "type": "string",
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "notificationsEnabled": {
+          "type": "boolean"
+        },
+        "notificationTimes": {
+          "type": "array"
+        },
+        "notificationFrequency": {
+          "type": "string",
+          "enum": ["daily", "intensive", "gentle"],
+          "maxLength": 20
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "avatarPreset",
+        "xp",
+        "noContactStreak",
+        "bestStreak",
+        "missionStreak",
+        "unlockedPhase",
+        "currentDayNumber",
+        "completedMissionsCount",
+        "theme",
+        "journeyStartDate",
+        "notificationsEnabled",
+        "notificationTimes",
+        "notificationFrequency",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MissionLog": {
+      "title": "MissionLog",
+      "description": "Registro de missão concluída ou recaída acolhida pelo usuário.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "missionId": {
+          "type": "string",
+          "maxLength": 80,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "phaseId": {
+          "type": "integer"
+        },
+        "dayNumber": {
+          "type": "integer"
+        },
+        "dateKey": {
+          "type": "string",
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "status": {
+          "type": "string",
+          "enum": ["completed", "relapsed"],
+          "maxLength": 20
+        },
+        "xpAwarded": {
+          "type": "integer"
+        },
+        "reflection": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "feeling": {
+          "type": "string",
+          "enum": ["paz", "forte", "aliviado", "saudade", "ansioso", "orgulhoso"],
+          "maxLength": 20
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "missionId",
+        "phaseId",
+        "dayNumber",
+        "dateKey",
+        "title",
+        "status",
+        "xpAwarded",
+        "reflection",
+        "feeling",
+        "createdAt"
+      ]
+    },
+    "JournalEntry": {
+      "title": "JournalEntry",
+      "description": "Entrada diária no diário emocional.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "dateKey": {
+          "type": "string",
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "moodScore": {
+          "type": "integer"
+        },
+        "moodLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "wantedContact": {
+          "type": "boolean"
+        },
+        "controlledImpulse": {
+          "type": "boolean"
+        },
+        "selfCareAction": {
+          "type": "string",
+          "maxLength": 800
+        },
+        "biggestVictory": {
+          "type": "string",
+          "maxLength": 800
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "dateKey",
+        "moodScore",
+        "moodLabel",
+        "wantedContact",
+        "controlledImpulse",
+        "selfCareAction",
+        "biggestVictory",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MoveOnReason": {
+      "title": "MoveOnReason",
+      "description": "Motivo pessoal registrado pelo usuário para seguir em frente.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 300
+        },
+        "category": {
+          "type": "string",
+          "enum": ["dignidade", "paz", "futuro", "autoestima", "verdade"],
+          "maxLength": 20
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "text", "category", "createdAt"]
+    },
+    "FarewellLetter": {
+      "title": "FarewellLetter",
+      "description": "Carta de despedida terapêutica não enviada.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "content": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 5000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "title", "content", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Documento privado do usuário contendo evolução, tema e preferências de notificação."
+    },
+    "/users/{userId}/missionLogs/{logId}": {
+      "schema": { "$ref": "#/entities/MissionLog" },
+      "description": "Histórico privado de missões concluídas ou recaídas registradas."
+    },
+    "/users/{userId}/journalEntries/{entryId}": {
+      "schema": { "$ref": "#/entities/JournalEntry" },
+      "description": "Registros diários privados do diário emocional."
+    },
+    "/users/{userId}/reasons/{reasonId}": {
+      "schema": { "$ref": "#/entities/MoveOnReason" },
+      "description": "Lista pessoal privada de motivos para seguir em frente."
+    },
+    "/users/{userId}/letters/{letterId}": {
+      "schema": { "$ref": "#/entities/FarewellLetter" },
+      "description": "Cartas privadas de despedida sem necessidade de envio."
+    }
+  }
+}
