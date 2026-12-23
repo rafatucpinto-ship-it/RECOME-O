@@ -11,6 +11,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { AvatarDisplay } from '../components/AvatarDisplay';
+import { BackButton } from '../components/BackButton';
 import { IOSInstallGuideModal, PWAInstallButton } from '../components/PWAControls';
 import { AVATAR_PRESETS } from '../data/journeyData';
 import { usePWAInstall } from '../hooks/usePWAInstall';
@@ -31,11 +32,15 @@ import type {
 export function ProfileView({
   profile,
   userEmail,
+  onBack,
+  backLabel = 'Voltar',
   onUpdatePreferences,
   onSignOut,
 }: {
   profile: UserProfile;
   userEmail: string;
+  onBack: () => void;
+  backLabel?: string;
   onUpdatePreferences: (updates: {
     displayName?: string;
     avatarPreset?: AvatarPreset;
@@ -128,11 +133,14 @@ export function ProfileView({
 
   return (
     <div className="space-y-6 pb-8">
-      <div>
-        <h1 className="font-display text-3xl font-semibold tracking-tight">Perfil e ajustes</h1>
-        <p className="text-sm text-[var(--text-secondary)] mt-1">
-          Personalize sua experiência, aparência e lembretes diários.
-        </p>
+      <div className="space-y-3">
+        <BackButton onClick={onBack} label={backLabel} />
+        <div>
+          <h1 className="font-display text-3xl font-semibold tracking-tight">Perfil e ajustes</h1>
+          <p className="text-sm text-[var(--text-secondary)] mt-1">
+            Personalize sua experiência, aparência e lembretes diários.
+          </p>
+        </div>
       </div>
 
       <div className="grid lg:grid-cols-12 gap-5 items-start">

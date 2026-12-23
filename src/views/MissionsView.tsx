@@ -12,6 +12,7 @@ import {
   NINETY_DAY_MISSIONS,
   PHASES,
 } from '../data/journeyData';
+import { BackButton } from '../components/BackButton';
 import type { ActiveMissionTarget } from '../components/MissionActionModal';
 import type {
   FarewellLetter,
@@ -36,6 +37,8 @@ export function MissionsView({
   missionLogs,
   reasons,
   letters,
+  onBack,
+  backLabel = 'Voltar',
   onOpenMissionAction,
   onOpenSOS,
   onAddReason,
@@ -47,6 +50,8 @@ export function MissionsView({
   missionLogs: MissionLog[];
   reasons: MoveOnReason[];
   letters: FarewellLetter[];
+  onBack: () => void;
+  backLabel?: string;
   onOpenMissionAction: (target: ActiveMissionTarget) => void;
   onOpenSOS: () => void;
   onAddReason: (text: string, category: ReasonCategory) => Promise<void>;
@@ -55,8 +60,42 @@ export function MissionsView({
   onDeleteLetter: (letterId: string) => Promise<void>;
 }) {
   const [subTab, setSubTab] = useState<MissionsSubTab>('diaria');
+  const [subTabHistory, setSubTabHistory] = useState<MissionsSubTab[]>([]);
   const [selectedPhaseId, setSelectedPhaseId] = useState<number>(profile.unlockedPhase);
   const [roadmapPhaseFilter, setRoadmapPhaseFilter] = useState<number>(0);
+
+  const changeSubTab = (next: MissionsSubTab) => {
+    if (next === subTab) return;
+    setSubTabHistory((prev) => [...prev.slice(-9), subTab]);
+    setSubTab(next);
+  };
+
+  const handleBackClick = () => {
+    if (subTabHistory.length > 0) {
+      const prevTab = subTabHistory[subTabHistory.length - 1];
+      setSubTabHistory((prev) => prev.slice(0, -1));
+      setSubTab(prevTab);
+      return;
+    }
+    if (subTab !== 'diaria') {
+      setSubTab('diaria');
+      return;
+    }
+    onBack();
+  };
+
+  const resolvedBackLabel = (() => {
+    if (subTab === 'diaria' && subTabHistory.length === 0) return backLabel;
+    const prevTab = subTabHistory[subTabHistory.length - 1] ?? 'diaria';
+    const labels: Record<MissionsSubTab, string> = {
+      diaria: 'Voltar para Missão do dia',
+      fases: 'Voltar para 7 Fases',
+      plano90: 'Voltar para 90 dias',
+      motivos: 'Voltar para Meus motivos',
+      carta: 'Voltar para Carta',
+    };
+    return labels[prevTab];
+  })();
 
   // Reasons form
   const [reasonText, setReasonText] = useState('');
@@ -113,11 +152,14 @@ export function MissionsView({
 
   return (
     <div className="space-y-6 pb-8">
-      <div>
-        <h1 className="font-display text-3xl font-semibold tracking-tight">Missões e fases</h1>
-        <p className="text-sm text-[var(--text-secondary)] mt-1">
-          Cada pequeno limite respeitado constrói sua independência emocional.
-        </p>
+      <div className="space-y-3">
+        <BackButton onClick={handleBackClick} label={resolvedBackLabel} />
+        <div>
+          <h1 className="font-display text-3xl font-semibold tracking-tight">Missões e fases</h1>
+          <p className="text-sm text-[var(--text-secondary)] mt-1">
+            Cada pequeno limite respeitado constrói sua independência emocional.
+          </p>
+        </div>
       </div>
 
       {/* Interactive segmented controls */}
@@ -131,7 +173,7 @@ export function MissionsView({
         ].map((item) => (
           <button
             key={item.id}
-            onClick={() => setSubTab(item.id)}
+            onClick={() => changeSubTab(item.id)}
             className={`px-4 py-2 text-xs font-semibold rounded-lg whitespace-nowrap shrink-0 min-h-[38px] transition-colors cursor-pointer ${
               subTab === item.id
                 ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-sm'
@@ -336,7 +378,7 @@ export function MissionsView({
                     <div className="flex items-center gap-2 shrink-0">
                       {mission.actionType === 'reasons' && (
                         <button
-                          onClick={() => setSubTab('motivos')}
+                          onClick={() => changeSubTab('motivos')}
                           className="min-h-[40px] px-3.5 rounded-xl surface-subtle text-xs font-medium cursor-pointer"
                         >
                           Escrever lista
@@ -344,7 +386,7 @@ export function MissionsView({
                       )}
                       {mission.actionType === 'letter' && (
                         <button
-                          onClick={() => setSubTab('carta')}
+                          onClick={() => changeSubTab('carta')}
                           className="min-h-[40px] px-3.5 rounded-xl surface-subtle text-xs font-medium cursor-pointer"
                         >
                           Abrir carta

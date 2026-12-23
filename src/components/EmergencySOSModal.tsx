@@ -11,6 +11,7 @@ import {
   Wind,
   X,
 } from 'lucide-react';
+import { BackButton } from './BackButton';
 import {
   EMERGENCY_ACTIVITIES,
   SOS_IMAGE_PATH,
@@ -154,15 +155,16 @@ export function EmergencySOSModal({
           aria-label="Apoio de emergência emocional"
         >
           <div className="min-h-dvh max-w-4xl mx-auto px-4 py-6 sm:p-8 flex flex-col">
-            <div className="flex items-center justify-between mb-6">
-              <div className="flex items-center gap-2.5 text-amber-300">
-                <Shield className="w-5 h-5" />
+            <div className="flex items-center justify-between gap-3 mb-6">
+              <BackButton onClick={onClose} label="Voltar" variant="light" />
+              <div className="hidden sm:flex items-center gap-2 text-amber-300">
+                <Shield className="w-4 h-4" />
                 <span className="text-sm font-semibold">Refúgio de apoio imediato</span>
               </div>
               <button
                 onClick={onClose}
                 aria-label="Fechar tela de apoio"
-                className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-full bg-white/10 hover:bg-white/15 text-white transition-colors cursor-pointer"
+                className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-full bg-white/10 hover:bg-white/15 text-white transition-colors cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { CheckCircle2, HeartHandshake, X } from 'lucide-react';
+import { BackButton } from '../components/BackButton';
 import { MedalEmblem } from '../components/MedalEmblem';
 import {
   formatShortDateBR,
@@ -13,9 +14,13 @@ import type { MedalDefinition, MissionLog, UserProfile } from '../types/app';
 export function EvolutionView({
   profile,
   missionLogs,
+  onBack,
+  backLabel = 'Voltar',
 }: {
   profile: UserProfile;
   missionLogs: MissionLog[];
+  onBack: () => void;
+  backLabel?: string;
 }) {
   const [selectedMedal, setSelectedMedal] = useState<MedalDefinition | null>(null);
   const levelInfo = getLevelFromXp(profile.xp);
@@ -24,11 +29,14 @@ export function EvolutionView({
 
   return (
     <div className="space-y-8 pb-8">
-      <div>
-        <h1 className="font-display text-3xl font-semibold tracking-tight">Minha evolução</h1>
-        <p className="text-sm text-[var(--text-secondary)] mt-1">
-          Acompanhe seus níveis, medalhas conquistadas e cada passo da sua superação.
-        </p>
+      <div className="space-y-3">
+        <BackButton onClick={onBack} label={backLabel} />
+        <div>
+          <h1 className="font-display text-3xl font-semibold tracking-tight">Minha evolução</h1>
+          <p className="text-sm text-[var(--text-secondary)] mt-1">
+            Acompanhe seus níveis, medalhas conquistadas e cada passo da sua superação.
+          </p>
+        </div>
       </div>
 
       {/* Level overview */}
@@ -217,7 +225,7 @@ export function EvolutionView({
               onClick={() => setSelectedMedal(null)}
               className="w-full min-h-[44px] rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-sm cursor-pointer"
             >
-              Fechar
+              Voltar
             </button>
           </div>
         </div>

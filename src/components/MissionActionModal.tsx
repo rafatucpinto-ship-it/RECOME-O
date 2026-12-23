@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Check, HeartHandshake, X } from 'lucide-react';
+import { BackButton } from './BackButton';
 import type { MissionFeeling } from '../types/app';
 
 const FEELINGS: { id: MissionFeeling; label: string }[] = [
@@ -67,19 +68,8 @@ export function MissionActionModal({
             className="w-full sm:max-w-lg surface-card rounded-t-3xl sm:rounded-3xl p-6 pb-8 max-h-[90dvh] overflow-y-auto"
           >
             <div className="w-10 h-1 rounded-full bg-slate-500/30 mx-auto mb-4 sm:hidden" />
-            <div className="flex items-start justify-between gap-4 mb-4">
-              <div>
-                <p className="text-xs font-medium text-[var(--accent-gold)] mb-1">
-                  {target.mode === 'complete'
-                    ? `Conclusão · +${target.xp} pontos de evolução`
-                    : 'Registro sem julgamento'}
-                </p>
-                <h3 className="font-display text-xl font-semibold leading-snug">
-                  {target.mode === 'complete'
-                    ? target.title
-                    : 'Vamos acolher o que aconteceu'}
-                </h3>
-              </div>
+            <div className="flex items-center justify-between gap-2 mb-4">
+              <BackButton onClick={onClose} label="Voltar" />
               <button
                 onClick={onClose}
                 aria-label="Fechar"
@@ -87,6 +77,18 @@ export function MissionActionModal({
               >
                 <X className="w-4 h-4" />
               </button>
+            </div>
+            <div className="mb-4">
+              <p className="text-xs font-medium text-[var(--accent-gold)] mb-1">
+                {target.mode === 'complete'
+                  ? `Conclusão · +${target.xp} pontos de evolução`
+                  : 'Registro sem julgamento'}
+              </p>
+              <h3 className="font-display text-xl font-semibold leading-snug">
+                {target.mode === 'complete'
+                  ? target.title
+                  : 'Vamos acolher o que aconteceu'}
+              </h3>
             </div>
 
             <p className="text-sm text-[var(--text-secondary)] leading-relaxed mb-5">

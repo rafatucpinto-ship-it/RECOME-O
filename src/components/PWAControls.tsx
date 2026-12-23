@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Bell, Download, PlusSquare, Share, Smartphone, WifiOff, X } from 'lucide-react';
+import { BackButton } from './BackButton';
 import { useOnlineStatus } from '../hooks/useOnlineStatus';
 import { usePWAInstall } from '../hooks/usePWAInstall';
 
@@ -27,13 +28,16 @@ export function IOSInstallGuideModal({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="w-10 h-1 rounded-full bg-slate-500/30 mx-auto mb-4 sm:hidden" />
-        <button
-          onClick={onClose}
-          aria-label="Fechar guia"
-          className="absolute top-4 right-4 min-h-[40px] min-w-[40px] flex items-center justify-center rounded-full hover:bg-black/10 dark:hover:bg-white/10 transition-colors cursor-pointer"
-        >
-          <X className="w-4 h-4" />
-        </button>
+        <div className="flex items-center justify-between gap-2 mb-4">
+          <BackButton onClick={onClose} label="Voltar" />
+          <button
+            onClick={onClose}
+            aria-label="Fechar guia"
+            className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-full hover:bg-black/10 dark:hover:bg-white/10 transition-colors cursor-pointer"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
 
         <div className="flex items-center gap-2.5 text-[var(--accent-gold)] text-xs font-semibold mb-2">
           <Smartphone className="w-4 h-4" />

@@ -9,6 +9,7 @@ import {
   YAxis,
 } from 'recharts';
 import { Check } from 'lucide-react';
+import { BackButton } from '../components/BackButton';
 import { formatShortDateBR, getTodayKey } from '../data/journeyData';
 import type { JournalEntry } from '../types/app';
 
@@ -23,6 +24,8 @@ const MOODS = [
 export function JournalView({
   entries,
   onSaveEntry,
+  onBack,
+  backLabel = 'Voltar',
 }: {
   entries: JournalEntry[];
   onSaveEntry: (entry: {
@@ -36,6 +39,8 @@ export function JournalView({
     biggestVictory: string;
     notes: string;
   }) => Promise<void>;
+  onBack: () => void;
+  backLabel?: string;
 }) {
   const todayKey = getTodayKey();
   const todayEntry = entries.find((e) => e.dateKey === todayKey);
@@ -93,11 +98,14 @@ export function JournalView({
 
   return (
     <div className="space-y-6 pb-8">
-      <div>
-        <h1 className="font-display text-3xl font-semibold tracking-tight">Diário emocional</h1>
-        <p className="text-sm text-[var(--text-secondary)] mt-1">
-          Escrever o que sente transforma ansiedade difusa em clareza real.
-        </p>
+      <div className="space-y-3">
+        <BackButton onClick={onBack} label={backLabel} />
+        <div>
+          <h1 className="font-display text-3xl font-semibold tracking-tight">Diário emocional</h1>
+          <p className="text-sm text-[var(--text-secondary)] mt-1">
+            Escrever o que sente transforma ansiedade difusa em clareza real.
+          </p>
+        </div>
       </div>
 
       <div className="grid lg:grid-cols-12 gap-5 items-start">

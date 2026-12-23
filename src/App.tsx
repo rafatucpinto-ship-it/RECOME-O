@@ -82,9 +82,53 @@ export default function App() {
   const [dataError, setDataError] = useState('');
 
   const [activeTab, setActiveTab] = useState<NavTab>('inicio');
+  const [tabHistory, setTabHistory] = useState<NavTab[]>([]);
   const [sosOpen, setSosOpen] = useState(false);
   const [activeMissionTarget, setActiveMissionTarget] = useState<ActiveMissionTarget | null>(null);
   const [unlockedPhaseModal, setUnlockedPhaseModal] = useState<number | null>(null);
+
+  const navigateToTab = useCallback((nextTab: NavTab) => {
+    setActiveTab((current) => {
+      if (current === nextTab) return current;
+      setTabHistory((prev) => [...prev.slice(-19), current]);
+      if (typeof window !== 'undefined') {
+        window.history.pushState({ tab: nextTab }, '');
+      }
+      return nextTab;
+    });
+  }, []);
+
+  const handleBack = useCallback(() => {
+    if (tabHistory.length > 0) {
+      const previous = tabHistory[tabHistory.length - 1];
+      setTabHistory((prev) => prev.slice(0, -1));
+      setActiveTab(previous);
+      return;
+    }
+    setActiveTab('inicio');
+  }, [tabHistory]);
+
+  useEffect(() => {
+    const onPopState = (event: PopStateEvent) => {
+      const stateTab = (event.state as { tab?: NavTab } | null)?.tab;
+      if (stateTab) {
+        setActiveTab(stateTab);
+        setTabHistory((prev) => (prev.length > 0 ? prev.slice(0, -1) : prev));
+      } else {
+        setActiveTab('inicio');
+        setTabHistory([]);
+      }
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  const getBackLabel = (): string => {
+    const previous = tabHistory[tabHistory.length - 1];
+    if (!previous) return 'Voltar para Início';
+    const match = NAV_ITEMS.find((i) => i.id === previous);
+    return match ? `Voltar para ${match.label}` : 'Voltar';
+  };
 
   // Sync theme class on <html>
   const applyTheme = useCallback((mode: ThemeMode) => {
@@ -395,7 +439,7 @@ export default function App() {
       <header className="sticky top-0 z-30 h-14 md:h-16 bg-[var(--bg-surface)]/88 backdrop-blur-md border-b border-[var(--border-hairline)]">
         <div className="max-w-6xl mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-8">
           <button
-            onClick={() => setActiveTab('inicio')}
+            onClick={() => navigateToTab('inicio')}
             className="font-display text-lg sm:text-xl font-semibold tracking-tight text-[var(--text-primary)] whitespace-nowrap shrink-0 cursor-pointer"
           >
             RECOMEÇO
@@ -407,7 +451,7 @@ export default function App() {
               return (
                 <button
                   key={item.id}
-                  onClick={() => setActiveTab(item.id)}
+                  onClick={() => navigateToTab(item.id)}
                   className={`py-2 text-sm font-medium whitespace-nowrap shrink-0 border-b-2 transition-colors cursor-pointer ${
                     active
                       ? 'border-amber-500 text-[var(--text-primary)] font-semibold'
@@ -437,7 +481,7 @@ export default function App() {
           <HomeView
             profile={profile}
             missionLogs={missionLogs}
-            onNavigate={setActiveTab}
+            onNavigate={navigateToTab}
             onOpenSOS={() => setSosOpen(true)}
             onOpenMissionAction={setActiveMissionTarget}
           />
@@ -448,6 +492,8 @@ export default function App() {
             missionLogs={missionLogs}
             reasons={reasons}
             letters={letters}
+            onBack={handleBack}
+            backLabel={getBackLabel()}
             onOpenMissionAction={setActiveMissionTarget}
             onOpenSOS={() => setSosOpen(true)}
             onAddReason={handleAddReason}
@@ -457,15 +503,27 @@ export default function App() {
           />
         )}
         {activeTab === 'evolucao' && (
-          <EvolutionView profile={profile} missionLogs={missionLogs} />
+          <EvolutionView
+            profile={profile}
+            missionLogs={missionLogs}
+            onBack={handleBack}
+            backLabel={getBackLabel()}
+          />
         )}
         {activeTab === 'diario' && (
-          <JournalView entries={journalEntries} onSaveEntry={handleSaveJournal} />
+          <JournalView
+            entries={journalEntries}
+            onSaveEntry={handleSaveJournal}
+            onBack={handleBack}
+            backLabel={getBackLabel()}
+          />
         )}
         {activeTab === 'perfil' && (
           <ProfileView
             profile={profile}
             userEmail={user.email || ''}
+            onBack={handleBack}
+            backLabel={getBackLabel()}
             onUpdatePreferences={handleUpdatePreferences}
             onSignOut={handleSignOut}
           />
@@ -484,7 +542,7 @@ export default function App() {
             return (
               <button
                 key={item.id}
-                onClick={() => setActiveTab(item.id)}
+                onClick={() => navigateToTab(item.id)}
                 className={`min-h-[48px] flex flex-col items-center justify-center gap-1 transition-colors cursor-pointer ${
                   active ? 'text-[var(--accent-gold)]' : 'text-[var(--text-muted)]'
                 }`}
@@ -503,7 +561,7 @@ export default function App() {
         onClose={() => setSosOpen(false)}
         reasons={reasons}
         onAddReason={handleAddReason}
-        onGoToJournal={() => setActiveTab('diario')}
+        onGoToJournal={() => navigateToTab('diario')}
       />
 
       <MissionActionModal
