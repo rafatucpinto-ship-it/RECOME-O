@@ -162,19 +162,21 @@ export function MissionsView({
         </div>
       </div>
 
-      {/* Interactive segmented controls */}
-      <div className="flex overflow-x-auto gap-1 p-1 surface-subtle rounded-xl no-scrollbar">
+      {/* Interactive segmented controls — wraps cleanly on narrow mobile screens */}
+      <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-1.5 p-1.5 surface-subtle rounded-xl">
         {[
           { id: 'diaria' as const, label: 'Missão do dia' },
           { id: 'fases' as const, label: '7 Fases' },
           { id: 'plano90' as const, label: '90 dias' },
           { id: 'motivos' as const, label: 'Meus motivos' },
           { id: 'carta' as const, label: 'Carta' },
-        ].map((item) => (
+        ].map((item, idx) => (
           <button
             key={item.id}
             onClick={() => changeSubTab(item.id)}
-            className={`px-4 py-2 text-xs font-semibold rounded-lg whitespace-nowrap shrink-0 min-h-[38px] transition-colors cursor-pointer ${
+            className={`px-3 py-2 text-xs font-semibold rounded-lg min-h-[40px] transition-colors cursor-pointer text-center ${
+              idx === 4 ? 'col-span-2 sm:col-span-1' : ''
+            } ${
               subTab === item.id
                 ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-sm'
                 : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
@@ -325,7 +327,7 @@ export function MissionsView({
                         {doneInPhase}/{phase.missions.length} concluídas
                       </span>
                     </div>
-                    <p className="font-display text-lg font-semibold truncate">
+                    <p className="font-display text-lg font-semibold leading-snug break-words">
                       {phase.title}
                     </p>
                   </div>
@@ -375,7 +377,7 @@ export function MissionsView({
                       </p>
                     </div>
 
-                    <div className="flex items-center gap-2 shrink-0">
+                    <div className="flex flex-wrap items-center gap-2 shrink-0">
                       {mission.actionType === 'reasons' && (
                         <button
                           onClick={() => changeSubTab('motivos')}
@@ -437,10 +439,10 @@ export function MissionsView({
       {/* TAB: Plano 90 dias */}
       {subTab === 'plano90' && (
         <div className="space-y-4">
-          <div className="flex overflow-x-auto gap-2 pb-1">
+          <div className="flex flex-wrap gap-2 pb-1">
             <button
               onClick={() => setRoadmapPhaseFilter(0)}
-              className={`px-3.5 py-2 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`px-3 py-2 rounded-lg text-xs font-medium cursor-pointer ${
                 roadmapPhaseFilter === 0 ? 'bg-amber-500 text-slate-950 font-semibold' : 'surface-subtle text-[var(--text-secondary)]'
               }`}
             >
@@ -450,7 +452,7 @@ export function MissionsView({
               <button
                 key={p.id}
                 onClick={() => setRoadmapPhaseFilter(p.id)}
-                className={`px-3.5 py-2 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`px-3 py-2 rounded-lg text-xs font-medium cursor-pointer ${
                   roadmapPhaseFilter === p.id ? 'bg-amber-500 text-slate-950 font-semibold' : 'surface-subtle text-[var(--text-secondary)]'
                 }`}
               >
@@ -552,7 +554,7 @@ export function MissionsView({
             </button>
           </form>
 
-          <div className="lg:col-span-7 surface-card rounded-3xl p-6">
+          <div className="lg:col-span-7 surface-card rounded-3xl p-4 sm:p-6">
             <h3 className="font-display text-xl font-semibold mb-4">
               Sua lista pessoal ({reasons.length})
             </h3>
@@ -563,12 +565,12 @@ export function MissionsView({
             ) : (
               <ul className="divide-y divide-[var(--border-hairline)]">
                 {reasons.map((r) => (
-                  <li key={r.id} className="py-4 flex items-start justify-between gap-4">
-                    <div>
+                  <li key={r.id} className="py-4 flex items-start justify-between gap-3">
+                    <div className="min-w-0 flex-1">
                       <span className="text-xs text-[var(--accent-gold)] font-medium capitalize">
                         {r.category}
                       </span>
-                      <p className="text-sm text-[var(--text-primary)] mt-1 leading-relaxed">
+                      <p className="text-sm text-[var(--text-primary)] mt-1 leading-relaxed break-words">
                         {r.text}
                       </p>
                     </div>
@@ -590,7 +592,7 @@ export function MissionsView({
       {/* TAB: Carta de despedida */}
       {subTab === 'carta' && (
         <div className="grid lg:grid-cols-12 gap-5 items-start">
-          <form onSubmit={(e) => void handleSaveLetter(e)} className="lg:col-span-7 surface-card rounded-3xl p-6 space-y-4">
+          <form onSubmit={(e) => void handleSaveLetter(e)} className="lg:col-span-7 surface-card rounded-3xl p-4 sm:p-6 space-y-4">
             <h2 className="font-display text-2xl font-semibold">
               Carta de despedida (sem enviar)
             </h2>
@@ -621,7 +623,7 @@ export function MissionsView({
             </button>
           </form>
 
-          <div className="lg:col-span-5 surface-card rounded-3xl p-6">
+          <div className="lg:col-span-5 surface-card rounded-3xl p-4 sm:p-6">
             <h3 className="font-display text-xl font-semibold mb-4">
               Cartas guardadas ({letters.length})
             </h3>
@@ -634,16 +636,16 @@ export function MissionsView({
                 {letters.map((letter) => (
                   <div key={letter.id} className="surface-subtle rounded-2xl p-4">
                     <div className="flex items-start justify-between gap-2 mb-2">
-                      <h4 className="font-semibold text-sm">{letter.title}</h4>
+                      <h4 className="font-semibold text-sm min-w-0 flex-1 break-words">{letter.title}</h4>
                       <button
                         onClick={() => void onDeleteLetter(letter.id)}
                         aria-label="Excluir carta"
-                        className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg text-[var(--text-muted)] hover:text-rose-500 cursor-pointer"
+                        className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg text-[var(--text-muted)] hover:text-rose-500 cursor-pointer shrink-0"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
                     </div>
-                    <p className="text-xs text-[var(--text-secondary)] whitespace-pre-wrap leading-relaxed line-clamp-6">
+                    <p className="text-xs text-[var(--text-secondary)] whitespace-pre-wrap break-words leading-relaxed line-clamp-6">
                       {letter.content}
                     </p>
                   </div>

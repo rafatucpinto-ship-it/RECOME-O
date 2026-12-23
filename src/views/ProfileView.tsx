@@ -146,19 +146,19 @@ export function ProfileView({
       <div className="grid lg:grid-cols-12 gap-5 items-start">
         {/* Identity & Theme */}
         <div className="lg:col-span-6 space-y-5">
-          <div className="surface-card rounded-3xl p-6">
-            <div className="flex items-center gap-4 mb-6">
+          <div className="surface-card rounded-3xl p-4 sm:p-6">
+            <div className="flex items-center gap-3 sm:gap-4 mb-6">
               <AvatarDisplay
                 preset={profile.avatarPreset}
                 photoURL={profile.photoURL}
                 name={profile.displayName}
                 size="lg"
               />
-              <div className="min-w-0">
-                <h2 className="font-display text-2xl font-semibold truncate">
+              <div className="min-w-0 flex-1">
+                <h2 className="font-display text-xl sm:text-2xl font-semibold leading-snug break-words">
                   {profile.displayName}
                 </h2>
-                <p className="text-xs text-[var(--text-muted)] truncate">{userEmail}</p>
+                <p className="text-xs text-[var(--text-muted)] break-all">{userEmail}</p>
               </div>
             </div>
 
@@ -167,14 +167,14 @@ export function ProfileView({
                 <label htmlFor="display-name" className="block text-xs font-semibold text-[var(--text-secondary)] mb-2">
                   Como prefere ser chamado?
                 </label>
-                <div className="flex gap-2">
+                <div className="flex flex-col sm:flex-row gap-2">
                   <input
                     id="display-name"
                     type="text"
                     maxLength={80}
                     value={nameInput}
                     onChange={(e) => setNameInput(e.target.value)}
-                    className="flex-1 min-h-[44px] px-4 rounded-xl surface-subtle text-sm focus:outline-none focus:border-amber-500/60"
+                    className="flex-1 min-w-0 w-full min-h-[44px] px-4 rounded-xl surface-subtle text-sm focus:outline-none focus:border-amber-500/60"
                   />
                   <button
                     type="submit"
@@ -219,7 +219,7 @@ export function ProfileView({
           </div>
 
           {/* Theme & App Installation */}
-          <div className="surface-card rounded-3xl p-6 space-y-5">
+          <div className="surface-card rounded-3xl p-4 sm:p-6 space-y-5">
             <div>
               <h3 className="font-display text-xl font-semibold mb-1">Aparência</h3>
               <p className="text-xs text-[var(--text-muted)] mb-4">
@@ -259,10 +259,10 @@ export function ProfileView({
 
         {/* Notifications & Security */}
         <div className="lg:col-span-6 space-y-5">
-          <div className="surface-card rounded-3xl p-6 space-y-5">
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <h3 className="font-display text-xl font-semibold flex items-center gap-2">
+          <div className="surface-card rounded-3xl p-4 sm:p-6 space-y-5">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="min-w-0 flex-1">
+                <h3 className="font-display text-xl font-semibold flex items-center gap-2 leading-snug">
                   <Bell className="w-4 h-4 text-[var(--accent-gold)]" />
                   Notificações inteligentes
                 </h3>
@@ -340,17 +340,17 @@ export function ProfileView({
                 ))}
               </div>
 
-              <div className="flex gap-2">
+              <div className="flex flex-col sm:flex-row gap-2">
                 <input
                   type="time"
                   value={newTime}
                   onChange={(e) => setNewTime(e.target.value)}
-                  className="flex-1 min-h-[42px] px-3 rounded-xl surface-subtle text-sm font-mono tabular-nums"
+                  className="flex-1 min-w-0 w-full min-h-[42px] px-3 rounded-xl surface-subtle text-sm font-mono tabular-nums"
                 />
                 <button
                   onClick={() => void handleAddTime()}
                   disabled={profile.notificationTimes.length >= 6}
-                  className="min-h-[42px] px-4 rounded-xl surface-subtle text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-40"
+                  className="min-h-[42px] px-4 rounded-xl surface-subtle text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-40 shrink-0"
                 >
                   <Plus className="w-4 h-4" />
                   Adicionar
@@ -417,7 +417,7 @@ export function ProfileView({
           />
 
           {/* Privacy & Sign out */}
-          <div className="surface-card rounded-3xl p-6 space-y-4">
+          <div className="surface-card rounded-3xl p-4 sm:p-6 space-y-4">
             <div className="flex items-start gap-3">
               <ShieldCheck className="w-5 h-5 text-[var(--accent-indigo)] shrink-0 mt-0.5" />
               <div>

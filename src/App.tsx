@@ -432,12 +432,12 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-dvh bg-[var(--bg-canvas)] text-[var(--text-primary)] flex flex-col">
+    <div className="min-h-dvh w-full max-w-full overflow-x-clip bg-[var(--bg-canvas)] text-[var(--text-primary)] flex flex-col">
       <OfflineBanner />
 
       {/* Top Navigation Bar — strict 3-zone contract */}
       <header className="sticky top-0 z-30 h-14 md:h-16 bg-[var(--bg-surface)]/88 backdrop-blur-md border-b border-[var(--border-hairline)]">
-        <div className="max-w-6xl mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-8">
+        <div className="max-w-6xl mx-auto h-full px-3.5 sm:px-6 flex items-center justify-between gap-3 sm:gap-8">
           <button
             onClick={() => navigateToTab('inicio')}
             className="font-display text-lg sm:text-xl font-semibold tracking-tight text-[var(--text-primary)] whitespace-nowrap shrink-0 cursor-pointer"
@@ -466,16 +466,16 @@ export default function App() {
 
           <button
             onClick={() => setSosOpen(true)}
-            className="min-h-[38px] px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+            className="min-h-[38px] px-3 sm:px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer"
           >
-            <ShieldAlert className="w-3.5 h-3.5" />
+            <ShieldAlert className="w-3.5 h-3.5 shrink-0" />
             <span>Apoio agora</span>
           </button>
         </div>
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 pt-5 sm:pt-7 pb-24 md:pb-10">
+      <main className="flex-1 w-full min-w-0 max-w-6xl mx-auto px-3.5 sm:px-6 pt-4 sm:pt-7 pb-24 md:pb-10">
         <IOSInstallPromptBanner />
         {activeTab === 'inicio' && (
           <HomeView
@@ -543,12 +543,12 @@ export default function App() {
               <button
                 key={item.id}
                 onClick={() => navigateToTab(item.id)}
-                className={`min-h-[48px] flex flex-col items-center justify-center gap-1 transition-colors cursor-pointer ${
+                className={`min-h-[48px] px-0.5 flex flex-col items-center justify-center gap-1 transition-colors cursor-pointer ${
                   active ? 'text-[var(--accent-gold)]' : 'text-[var(--text-muted)]'
                 }`}
               >
-                <Icon className="w-5 h-5" />
-                <span className="text-[10px] font-medium whitespace-nowrap">{item.label}</span>
+                <Icon className="w-5 h-5 shrink-0" />
+                <span className="text-[10px] font-medium leading-tight text-center">{item.label}</span>
               </button>
             );
           })}

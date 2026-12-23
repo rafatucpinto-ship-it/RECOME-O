@@ -84,7 +84,7 @@ export function HomeView({
                 <p className="text-xs text-amber-300/90 font-medium">
                   Dia {profile.currentDayNumber} de 90 · {activePhase.numberLabel}: {activePhase.title}
                 </p>
-                <h1 className="font-display text-2xl sm:text-3xl font-semibold text-white truncate">
+                <h1 className="font-display text-2xl sm:text-3xl font-semibold text-white break-words">
                   Olá, {profile.displayName.split(' ')[0]}
                 </h1>
               </div>
@@ -175,7 +175,7 @@ export function HomeView({
               de 7
             </span>
           </p>
-          <p className="text-xs text-[var(--text-muted)] mt-1 truncate">
+          <p className="text-xs text-[var(--text-muted)] mt-1 break-words">
             {activePhase.title}
           </p>
         </div>
@@ -198,17 +198,17 @@ export function HomeView({
       <section>
         <button
           onClick={onOpenSOS}
-          className="w-full min-h-[68px] px-6 py-4 rounded-2xl bg-gradient-to-r from-[#281534] via-[#1C1638] to-[#111A36] border border-amber-400/40 hover:border-amber-300/70 text-left flex items-center justify-between gap-4 transition-all active:scale-[0.995] cursor-pointer shadow-sm"
+          className="w-full min-h-[68px] px-4 sm:px-6 py-4 rounded-2xl bg-gradient-to-r from-[#281534] via-[#1C1638] to-[#111A36] border border-amber-400/40 hover:border-amber-300/70 text-left flex items-center justify-between gap-3 sm:gap-4 transition-all active:scale-[0.995] cursor-pointer shadow-sm"
         >
-          <div className="flex items-center gap-4 min-w-0">
-            <div className="w-11 h-11 rounded-full bg-amber-500/15 border border-amber-400/40 flex items-center justify-center shrink-0">
+          <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-amber-500/15 border border-amber-400/40 flex items-center justify-center shrink-0">
               <ShieldAlert className="w-5 h-5 text-amber-300" />
             </div>
             <div className="min-w-0">
-              <p className="text-sm sm:text-base font-semibold text-white">
+              <p className="text-sm sm:text-base font-semibold text-white leading-snug break-words">
                 ESTOU COM VONTADE DE PROCURAR ESSA PESSOA
               </p>
-              <p className="text-xs text-slate-300 mt-0.5">
+              <p className="text-xs text-slate-300 mt-0.5 leading-snug">
                 Abrir apoio imediato · respiração de 2 min e temporizador de 30 min
               </p>
             </div>

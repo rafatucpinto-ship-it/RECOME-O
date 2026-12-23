@@ -154,7 +154,7 @@ export function EmergencySOSModal({
           aria-modal="true"
           aria-label="Apoio de emergência emocional"
         >
-          <div className="min-h-dvh max-w-4xl mx-auto px-4 py-6 sm:p-8 flex flex-col">
+          <div className="min-h-dvh max-w-4xl mx-auto px-3.5 py-5 sm:p-8 flex flex-col">
             <div className="flex items-center justify-between gap-3 mb-6">
               <BackButton onClick={onClose} label="Voltar" variant="light" />
               <div className="hidden sm:flex items-center gap-2 text-amber-300">
@@ -283,7 +283,7 @@ export function EmergencySOSModal({
             </div>
 
             {/* Reasons to move on */}
-            <div className="rounded-3xl bg-[#0D1326] border border-white/10 p-6 mb-6">
+            <div className="rounded-3xl bg-[#0D1326] border border-white/10 p-4 sm:p-6 mb-6">
               <div className="flex items-center justify-between gap-4 mb-4">
                 <div>
                   <h3 className="font-display text-xl text-white font-semibold">
@@ -300,7 +300,7 @@ export function EmergencySOSModal({
                   {reasons.map((r) => (
                     <li
                       key={r.id}
-                      className="py-3 px-4 rounded-2xl bg-white/5 border border-white/8 text-sm text-slate-100 leading-relaxed"
+                      className="py-3 px-4 rounded-2xl bg-white/5 border border-white/8 text-sm text-slate-100 leading-relaxed break-words"
                     >
                       {r.text}
                     </li>
@@ -312,19 +312,19 @@ export function EmergencySOSModal({
                 </p>
               )}
 
-              <div className="flex gap-2">
+              <div className="flex flex-col sm:flex-row gap-2">
                 <input
                   type="text"
                   maxLength={300}
                   value={newReason}
                   onChange={(e) => setNewReason(e.target.value)}
                   placeholder="Adicionar um motivo sincero para continuar..."
-                  className="flex-1 min-h-[44px] px-4 rounded-xl bg-white/5 border border-white/15 text-white placeholder:text-slate-400 text-sm focus:outline-none focus:border-amber-400/60"
+                  className="flex-1 min-w-0 w-full min-h-[44px] px-4 rounded-xl bg-white/5 border border-white/15 text-white placeholder:text-slate-400 text-sm focus:outline-none focus:border-amber-400/60"
                 />
                 <button
                   onClick={() => void handleSaveReason()}
                   disabled={savingReason || newReason.trim().length < 2}
-                  className="min-h-[44px] px-4 rounded-xl bg-white/10 hover:bg-white/20 disabled:opacity-40 text-white text-sm font-medium inline-flex items-center gap-1.5 cursor-pointer shrink-0"
+                  className="min-h-[44px] px-4 rounded-xl bg-white/10 hover:bg-white/20 disabled:opacity-40 text-white text-sm font-medium inline-flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
                 >
                   <Plus className="w-4 h-4" />
                   Salvar

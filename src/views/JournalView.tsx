@@ -123,22 +123,24 @@ export function JournalView({
             <label className="block text-sm font-semibold mb-3">
               Como estou me sentindo hoje?
             </label>
-            <div className="grid grid-cols-5 gap-2">
-              {MOODS.map((m) => {
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+              {MOODS.map((m, idx) => {
                 const selected = moodScore === m.score;
                 return (
                   <button
                     key={m.score}
                     type="button"
                     onClick={() => setMoodScore(m.score)}
-                    className={`min-h-[60px] px-2 py-2.5 rounded-xl border text-center transition-colors cursor-pointer ${
+                    className={`min-h-[58px] px-2.5 py-2.5 rounded-xl border text-center transition-colors cursor-pointer ${
+                      idx === 4 ? 'col-span-2 sm:col-span-1' : ''
+                    } ${
                       selected
                         ? 'bg-amber-500 border-amber-500 text-slate-950 font-semibold'
                         : 'surface-subtle text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                     }`}
                   >
                     <span className="block font-mono text-base tabular-nums">{m.score}</span>
-                    <span className="block text-[10px] leading-tight mt-0.5 truncate">{m.label}</span>
+                    <span className="block text-[11px] leading-tight mt-0.5 break-words">{m.label}</span>
                   </button>
                 );
               })}

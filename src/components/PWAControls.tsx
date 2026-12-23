@@ -111,14 +111,14 @@ export function PWAInstallButton({ compact = false }: { compact?: boolean }) {
     return (
       <button
         onClick={() => void install()}
-        className={`inline-flex items-center justify-center gap-2 font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+        className={`inline-flex items-center justify-center gap-2 font-medium text-center leading-snug transition-colors cursor-pointer ${
           compact
             ? 'px-3 py-2 text-xs rounded-xl border border-amber-500/40 text-amber-600 dark:text-amber-300 hover:bg-amber-500/10 min-h-[40px]'
-            : 'w-full px-5 py-3 text-sm rounded-xl bg-amber-500 text-slate-950 hover:bg-amber-400 min-h-[46px]'
+            : 'w-full px-4 py-3 text-sm rounded-xl bg-amber-500 text-slate-950 hover:bg-amber-400 min-h-[46px]'
         }`}
       >
-        <Download className="w-4 h-4" />
-        Instalar aplicativo
+        <Download className="w-4 h-4 shrink-0" />
+        <span>Instalar aplicativo</span>
       </button>
     );
   }
@@ -128,14 +128,14 @@ export function PWAInstallButton({ compact = false }: { compact?: boolean }) {
       <>
         <button
           onClick={() => setShowIOSGuide(true)}
-          className={`inline-flex items-center justify-center gap-2 font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+          className={`inline-flex items-center justify-center gap-2 font-semibold text-center leading-snug transition-colors cursor-pointer ${
             compact
               ? 'px-3 py-2 text-xs rounded-xl border border-amber-500/40 text-amber-600 dark:text-amber-300 hover:bg-amber-500/10 min-h-[40px]'
-              : 'w-full px-5 py-3 text-sm rounded-xl bg-amber-500 text-slate-950 hover:bg-amber-400 min-h-[46px]'
+              : 'w-full px-4 py-3 text-sm rounded-xl bg-amber-500 text-slate-950 hover:bg-amber-400 min-h-[46px]'
           }`}
         >
-          <Share className="w-4 h-4" />
-          Instalar no iPhone e ativar alertas
+          <Share className="w-4 h-4 shrink-0" />
+          <span>Instalar no iPhone e ativar alertas</span>
         </button>
 
         <IOSInstallGuideModal
@@ -178,25 +178,25 @@ export function IOSInstallPromptBanner() {
 
   return (
     <>
-      <div className="mb-4 surface-card rounded-2xl p-4 border-amber-500/35 flex items-center justify-between gap-3">
+      <div className="mb-4 surface-card rounded-2xl p-3.5 sm:p-4 border-amber-500/35 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <button
           onClick={() => setShowGuide(true)}
-          className="flex items-center gap-3 text-left min-w-0 flex-1 cursor-pointer"
+          className="flex items-start sm:items-center gap-3 text-left min-w-0 flex-1 cursor-pointer"
         >
           <div className="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center shrink-0">
             <Share className="w-4 h-4 text-[var(--accent-gold)]" />
           </div>
-          <div className="min-w-0">
-            <p className="text-xs font-semibold text-[var(--text-primary)] truncate">
+          <div className="min-w-0 flex-1">
+            <p className="text-xs font-semibold text-[var(--text-primary)] leading-snug break-words">
               Instale o RECOMEÇO no seu iPhone
             </p>
-            <p className="text-[11px] text-[var(--text-secondary)] truncate">
+            <p className="text-[11px] text-[var(--text-secondary)] leading-snug break-words mt-0.5">
               Tela cheia e notificações diárias no iOS 16.4+
             </p>
           </div>
         </button>
 
-        <div className="flex items-center gap-1 shrink-0">
+        <div className="flex items-center justify-end gap-1.5 shrink-0">
           <button
             onClick={() => setShowGuide(true)}
             className="min-h-[36px] px-3 rounded-lg bg-amber-500 text-slate-950 text-xs font-semibold cursor-pointer"
@@ -227,9 +227,9 @@ export function OfflineBanner() {
   if (isOnline) return null;
 
   return (
-    <div className="fixed top-16 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-semibold shadow-lg">
-      <WifiOff className="w-3.5 h-3.5" />
-      Modo offline — dados em cache ativos
+    <div className="fixed top-16 left-1/2 -translate-x-1/2 z-50 max-w-[calc(100vw-2rem)] flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-semibold shadow-lg text-center leading-snug">
+      <WifiOff className="w-3.5 h-3.5 shrink-0" />
+      <span>Modo offline — dados em cache ativos</span>
     </div>
   );
 }
